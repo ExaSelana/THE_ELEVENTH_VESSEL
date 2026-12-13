@@ -37,8 +37,8 @@ class Malkora extends Phaser.Scene{
   this.joy={x:0,y:0};this.running=false;
   const analog=document.getElementById('analog'),stick=document.getElementById('stick');
   const move=e=>{const r=analog.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy),max=42;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform=`translate(${dx}px,${dy}px)`;this.joy.x=dx/max;this.joy.y=dy/max};
-  analog.addEventListener('pointerdown',e=>{analog.setPointerCapture(e.pointerId);move(e)});
-  analog.addEventListener('pointermove',e=>{if(e.buttons)move(e)});
+  analog.addEventListener('pointerdown',e=>{e.preventDefault();analog.setPointerCapture(e.pointerId);move(e)});
+  analog.addEventListener('pointermove',e=>{e.preventDefault();if(e.buttons||e.pointerType==='touch')move(e)});
   const reset=()=>{this.joy.x=0;this.joy.y=0;stick.style.transform='translate(0,0)'};
   analog.addEventListener('pointerup',reset);analog.addEventListener('pointercancel',reset);
   document.getElementById('attack').onclick=()=>this.attack();
