@@ -3,4 +3,17 @@
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 <style>body{margin:0;background:#070b12;color:#f8fafc;font-family:Georgia,serif}#ui{position:fixed;left:14px;top:12px;z-index:2;background:#000a;border:1px solid #a16207;border-radius:12px;padding:12px}canvas{display:block}</style></head>
 <body><div id="ui"><b>THE ELEVENTH VESSEL</b><br>Malkora Open World — Tilemap/Chunk Prototype<br><small>WASD / panah bergerak • Chunk dimuat di sekitar pemain</small><div id="info"></div></div>
+<div id="analog"><div id="stick"></div></div>
+<div id="skills"><button>✨</button><button>🔥</button><button>🛡️</button><button>💨</button></div>
+<div id="actions"><button id="attack">⚔️<br>Attack</button><button id="dash">💨<br>Dash</button><button id="run">🏃<br>Lari</button><button id="interact">✋<br>Interact</button></div>
+<style>
+#analog{position:fixed;left:28px;bottom:28px;width:132px;height:132px;border:2px solid #a16207;border-radius:50%;background:#0007;z-index:3;touch-action:none}
+#stick{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:#facc15cc;border:2px solid #111827}
+#skills{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:10px;z-index:3}
+#skills button,#actions button{border:1px solid #a16207;background:#111827dd;color:white;border-radius:14px;cursor:pointer}
+#skills button{width:58px;height:58px;font-size:24px}
+#actions{position:fixed;right:24px;bottom:24px;display:grid;grid-template-columns:repeat(2,76px);gap:10px;z-index:3}
+#actions button{height:76px;font-weight:bold}
+#actions button:active,#skills button:active{background:#854d0e}
+</style>
 <script src="main.js"></script></body></html>
