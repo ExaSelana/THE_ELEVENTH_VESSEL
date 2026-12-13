@@ -34,7 +34,7 @@ class Malkora extends Phaser.Scene{
   this.label=this.add.text(24*TILE-38,24*TILE+28,'Pelancong',{fontFamily:'Georgia',fontSize:'16px',color:'#fff'}).setShadow(2,2,'#000');
   this.cameras.main.startFollow(this.player,true,.08,.08);
   this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT');
-  this.joy={x:0,y:0};this.running=false;
+  this.joy={x:0,y:0};this.running=false;this.facing={x:1,y:0};
   const analog=document.getElementById('analog'),stick=document.getElementById('stick');
   let joyPointer=null;const move=e=>{if(joyPointer!==null&&e.pointerId!==joyPointer)return;const r=analog.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy),max=42;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform=`translate(${dx}px,${dy}px)`;const mag=Math.min(1,len/max);this.joy.x=mag<.15?0:dx/max;this.joy.y=mag<.15?0:dy/max};
   analog.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;analog.setPointerCapture(e.pointerId);move(e)});
@@ -62,7 +62,7 @@ class Malkora extends Phaser.Scene{
  hit(m,dmg){m.hp-=dmg;this.flash('-'+dmg);if(m.hp<=0){this.player.kills++;this.player.exp+=35;this.player.gold+=12;this.flash('🏆 '+m.name+' tumbang +35 EXP');m.x=(10+Math.random()*108)*TILE;m.y=(8+Math.random()*80)*TILE;m.hp=70;if(this.player.exp>=100){this.player.level++;this.player.exp-=100;this.player.hp=this.player.maxhp;this.flash('🌟 Level '+this.player.level)}}}
  interact(){const n=this.nearest(this.npcs,120);this.flash(n?'💬 '+n.npcName+': Dunia tidak menunggumu.':'✋ Tidak ada interaksi')}
  flash(text){const t=this.add.text(this.player.x-40,this.player.y-80,text,{fontFamily:'Georgia',fontSize:'22px',color:'#facc15'}).setShadow(2,2,'#000');this.tweens.add({targets:t,y:t.y-45,alpha:0,duration:700,onComplete:()=>t.destroy()})}
- dash(){const dx=this.joy.x||1,dy=this.joy.y;this.player.x=Phaser.Math.Clamp(this.player.x+dx*130,40,WORLD_W*TILE-40);this.player.y=Phaser.Math.Clamp(this.player.y+dy*130,40,WORLD_H*TILE-40);this.flash('💨 Dash')}
+ dash(){let dx=this.joy.x,dy=this.joy.y;if(!dx&&!dy){dx=this.facing.x;dy=this.facing.y}const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;this.player.x=Phaser.Math.Clamp(this.player.x+dx*130,40,WORLD_W*TILE-40);this.player.y=Phaser.Math.Clamp(this.player.y+dy*130,40,WORLD_H*TILE-40);this.flash('💨 Dash')}
  regionName(){const tx=this.player.x/TILE,ty=this.player.y/TILE;const r=regions.find(r=>tx>=r.x&&tx<r.x+r.w&&ty>=r.y&&ty<r.y+r.h);return r?r.name:'Jalan Retak Malkora'}
  drawChunk(cx,cy){
   const g=this.add.graphics().setDepth(-1);
@@ -78,7 +78,7 @@ class Malkora extends Phaser.Scene{
   this.chunks.set(cx+','+cy,g);
  }
  update(time,delta){
-  const speed=(this.running||this.keys.SHIFT.isDown?.52:.32)*delta;let dx=this.joy.x*speed,dy=this.joy.y*speed;
+  const speed=(this.running||this.keys.SHIFT.isDown?.52:.32)*delta;let dx=this.joy.x*speed,dy=this.joy.y*speed;if(this.joy.x||this.joy.y){const l=Math.hypot(this.joy.x,this.joy.y)||1;this.facing={x:this.joy.x/l,y:this.joy.y/l}}
   if(this.keys.A.isDown||this.keys.LEFT.isDown)dx-=speed;
   if(this.keys.D.isDown||this.keys.RIGHT.isDown)dx+=speed;
   if(this.keys.W.isDown||this.keys.UP.isDown)dy-=speed;
