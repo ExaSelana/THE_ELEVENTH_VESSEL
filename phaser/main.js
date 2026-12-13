@@ -42,7 +42,7 @@ class Malkora extends Phaser.Scene{
   const reset=e=>{if(e&&joyPointer!==null&&e.pointerId!==joyPointer)return;joyPointer=null;this.joy.x=0;this.joy.y=0;stick.style.transform='translate(0,0)'};window.addEventListener('blur',()=>reset());
   analog.addEventListener('pointerup',reset);analog.addEventListener('pointercancel',reset);
   document.getElementById('attack').onclick=()=>this.attack();
-  document.getElementById('dash').onclick=()=>this.dash();
+  document.getElementById('dash').addEventListener('pointerdown',e=>{e.preventDefault();this.dash()});
   document.getElementById('run').onclick=e=>{this.running=!this.running;e.currentTarget.style.background=this.running?'#854d0e':'#111827dd';this.flash(this.running?'🏃 Lari aktif':'🚶 Jalan')};
   document.getElementById('interact').onclick=()=>this.interact();
   document.querySelectorAll('#skills button').forEach((b,i)=>b.onclick=()=>this.skill(i));
@@ -78,7 +78,7 @@ class Malkora extends Phaser.Scene{
   this.chunks.set(cx+','+cy,g);
  }
  update(time,delta){
-  const speed=(this.running||this.keys.SHIFT.isDown?.52:.32)*delta;let dx=this.joy.x*speed,dy=this.joy.y*speed;if(this.joy.x||this.joy.y){const l=Math.hypot(this.joy.x,this.joy.y)||1;this.facing={x:this.joy.x/l,y:this.joy.y/l}}
+  const speed=(this.running||this.keys.SHIFT.isDown?.52:.32)*delta;let dx=this.joy.x*speed,dy=this.joy.y*speed;if(dx||dy){const l=Math.hypot(dx,dy)||1;this.facing={x:dx/l,y:dy/l}}
   if(this.keys.A.isDown||this.keys.LEFT.isDown)dx-=speed;
   if(this.keys.D.isDown||this.keys.RIGHT.isDown)dx+=speed;
   if(this.keys.W.isDown||this.keys.UP.isDown)dy-=speed;
