@@ -1,0 +1,22 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE ELEVENTH VESSEL</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111827"><link rel="icon" href="icon.svg"></head>
+<body>
+<div id="menu">
+ <h1>THE ELEVENTH VESSEL</h1><p class="tag">Every Light Has a Price.</p>
+ <p>Dahulu, sepuluh bejana menampung cahaya. Lalu bejana itu retak.</p>
+ <label>Nama Pelancong <input id="name" value="Pelancong"></label>
+ <h3>Pilih Ras</h3><div id="races" class="choices"></div>
+ <h3>Pilih Class</h3><div id="classes" class="choices"></div>
+ <button id="start">Masuk ke Malkora</button><button id="continue">Lanjutkan Save</button>
+ <p class="small">Prototype offline • WASD/panah bergerak • J serangan • K skill • Shift dodge • E interaksi • C status • I inventory</p>
+</div>
+<div id="game" hidden>
+ <canvas id="canvas" width="960" height="540"></canvas>
+ <div id="hud">
+  <div id="bars"></div><div id="quest"></div><canvas id="minimap" width="140" height="140"></canvas>
+  <div id="hotbar"></div><div id="log"></div>
+ </div>
+ <div id="panel" hidden></div><div id="dialog" hidden></div>
+ <div id="touch"><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button><button data-k="attack">⚔️</button><button data-k="skill">✨</button><button data-k="interact">E</button></div>
+</div>
+<script src="data.js"></script><script src="script.js"></script></body></html>

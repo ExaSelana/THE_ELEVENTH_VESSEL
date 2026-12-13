@@ -1,0 +1,15 @@
+*{box-sizing:border-box}body{margin:0;background:#070b12;color:#f8fafc;font-family:Georgia,serif;overflow:hidden}
+#menu{max-width:900px;margin:auto;padding:28px;text-align:center;overflow:auto;height:100vh}h1{letter-spacing:.12em;font-size:clamp(34px,7vw,72px);margin:20px 0 0;color:#facc15}.tag{font-style:italic;color:#cbd5e1}
+input{padding:12px;border-radius:10px;border:1px solid #475569;background:#111827;color:white}.choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button{padding:12px 18px;border-radius:12px;border:1px solid #a16207;background:#1f2937;color:white;font-weight:bold;cursor:pointer}button.sel{background:#854d0e;border-color:#facc15}
+#start{background:#854d0e;margin:20px 8px}.small{color:#94a3b8}
+#game{position:relative;width:100vw;height:100vh;background:#0f172a}#canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}#bars{position:absolute;left:16px;top:14px;background:#000a;padding:10px;border:1px solid #a16207;border-radius:12px;min-width:260px}
+.bar{height:14px;background:#334155;margin:5px 0;position:relative}.bar i{display:block;height:100%}.bar span{position:absolute;inset:0;font-size:11px;text-align:center}
+#quest{position:absolute;right:16px;top:170px;background:#000a;padding:10px;border-radius:10px;max-width:260px}#minimap{position:absolute;right:16px;top:14px;background:#000c;border:1px solid #a16207;border-radius:50%}
+#hotbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px}.slot{width:52px;height:52px;background:#000b;border:1px solid #a16207;border-radius:8px;text-align:center;padding-top:5px}
+#log{position:absolute;left:16px;bottom:16px;background:#0009;padding:10px;border-radius:10px;max-width:360px;font-size:13px}
+#panel,#dialog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#111827f2;border:2px solid #a16207;border-radius:16px;padding:22px;max-width:min(760px,94vw);max-height:88vh;overflow:auto;z-index:5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.gear{display:grid;grid-template-columns:repeat(3,70px);gap:8px}.gear div{border:1px solid #475569;border-radius:8px;padding:10px;text-align:center}
+#touch{position:absolute;right:12px;bottom:80px;display:none;gap:6px;flex-wrap:wrap;max-width:220px}#touch button{width:52px;height:52px;border-radius:50%;background:#000a}
+@media(pointer:coarse){#touch{display:flex}#log{display:none}}
