@@ -21,7 +21,16 @@ class Malkora extends Phaser.Scene{
  constructor(){super('malkora');this.chunks=new Map();this.loaded=new Set()}
  create(){
   this.cameras.main.setBounds(0,0,WORLD_W*TILE,WORLD_H*TILE);
-  this.player=this.add.circle(24*TILE,24*TILE,22,0xfacc15).setStrokeStyle(4,0x111827);
+  this.player=this.add.container(24*TILE,24*TILE,[
+   this.add.ellipse(0,24,42,14,0x000000,.35),
+   this.add.rectangle(0,2,30,42,0x374151).setStrokeStyle(3,0xfacc15),
+   this.add.circle(0,-28,15,0xd6b48c).setStrokeStyle(2,0x111827),
+   this.add.rectangle(0,-42,34,12,0x111827),
+   this.add.rectangle(24,-8,6,58,0xd1d5db).setAngle(28),
+   this.add.circle(-24,8,8,0xf59e0b)
+  ]);this.player.hp=170;this.player.maxhp=170;this.player.mp=100;this.player.level=1;this.player.exp=0;this.player.gold=50;this.player.kills=0;
+  this.monsters=[];for(let i=0;i<24;i++){const m=this.add.container((18+Math.random()*90)*TILE,(14+Math.random()*70)*TILE,[this.add.ellipse(0,20,38,12,0x000000,.35),this.add.circle(0,0,20,i%3?0x334155:0x581c87).setStrokeStyle(3,0xef4444),this.add.circle(-7,-6,3,0xef4444),this.add.circle(7,-6,3,0xef4444)]);m.hp=70;m.name=i%3?'Serigala Retak':'Roh Abu';this.monsters.push(m)}
+  this.npcs=[['Mara',26,25,'👩'],['Odran',29,28,'🧙'],['Nuri',21,29,'🦋']].map(([name,x,y,e])=>{const n=this.add.text(x*TILE,y*TILE,e+' '+name,{fontSize:'28px',color:'#fff'}).setShadow(2,2,'#000');n.npcName=name;return n});
   this.label=this.add.text(24*TILE-38,24*TILE+28,'Pelancong',{fontFamily:'Georgia',fontSize:'16px',color:'#fff'}).setShadow(2,2,'#000');
   this.cameras.main.startFollow(this.player,true,.08,.08);
   this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT');
@@ -32,11 +41,11 @@ class Malkora extends Phaser.Scene{
   analog.addEventListener('pointermove',e=>{if(e.buttons)move(e)});
   const reset=()=>{this.joy.x=0;this.joy.y=0;stick.style.transform='translate(0,0)'};
   analog.addEventListener('pointerup',reset);analog.addEventListener('pointercancel',reset);
-  document.getElementById('attack').onclick=()=>this.flash('⚔️ Attack');
+  document.getElementById('attack').onclick=()=>this.attack();
   document.getElementById('dash').onclick=()=>this.dash();
   document.getElementById('run').onclick=e=>{this.running=!this.running;e.currentTarget.style.background=this.running?'#854d0e':'#111827dd';this.flash(this.running?'🏃 Lari aktif':'🚶 Jalan')};
-  document.getElementById('interact').onclick=()=>this.flash('✋ Interact');
-  document.querySelectorAll('#skills button').forEach((b,i)=>b.onclick=()=>this.flash('✨ Skill '+(i+1)));
+  document.getElementById('interact').onclick=()=>this.interact();
+  document.querySelectorAll('#skills button').forEach((b,i)=>b.onclick=()=>this.skill(i));
   this.info=document.getElementById('info');
  }
  ensureChunks(){
@@ -45,8 +54,13 @@ class Malkora extends Phaser.Scene{
    if(x<0||y<0||x>=WORLD_W/CHUNK||y>=WORLD_H/CHUNK)continue;
    const key=x+','+y;if(this.loaded.has(key))continue;this.loaded.add(key);this.drawChunk(x,y);
   }
-  this.info.innerHTML=`Chunk aktif: ${cx},${cy}<br>Chunk termuat: ${this.loaded.size}<br>Wilayah: ${this.regionName()}`;
+  this.info.innerHTML=`Lv.${this.player.level} HP ${Math.ceil(this.player.hp)}/${this.player.maxhp} MP ${Math.ceil(this.player.mp)} EXP ${this.player.exp}/100 Gold ${this.player.gold}<br>Quest monster ${Math.min(this.player.kills,3)}/3<br>Chunk ${cx},${cy} termuat ${this.loaded.size}<br>${this.regionName()}`;
  }
+ nearest(list,d=130){return list.map(x=>({x,d:Phaser.Math.Distance.Between(this.player.x,this.player.y,x.x,x.y)})).filter(o=>o.d<d).sort((a,b)=>a.d-b.d)[0]?.x}
+ attack(){const m=this.nearest(this.monsters,120);this.flash('⚔️ Attack');if(m)this.hit(m,28)}
+ skill(i){if(this.player.mp<15)return this.flash('MP kurang');this.player.mp-=15;const m=this.nearest(this.monsters,190);this.flash(['✨ Arcane Bolt','🔥 Flame Execution','🛡️ Barrier','💨 Shadow Step'][i]);if(m)this.hit(m,45)}
+ hit(m,dmg){m.hp-=dmg;this.flash('-'+dmg);if(m.hp<=0){this.player.kills++;this.player.exp+=35;this.player.gold+=12;this.flash('🏆 '+m.name+' tumbang +35 EXP');m.x=(10+Math.random()*108)*TILE;m.y=(8+Math.random()*80)*TILE;m.hp=70;if(this.player.exp>=100){this.player.level++;this.player.exp-=100;this.player.hp=this.player.maxhp;this.flash('🌟 Level '+this.player.level)}}}
+ interact(){const n=this.nearest(this.npcs,120);this.flash(n?'💬 '+n.npcName+': Dunia tidak menunggumu.':'✋ Tidak ada interaksi')}
  flash(text){const t=this.add.text(this.player.x-40,this.player.y-80,text,{fontFamily:'Georgia',fontSize:'22px',color:'#facc15'}).setShadow(2,2,'#000');this.tweens.add({targets:t,y:t.y-45,alpha:0,duration:700,onComplete:()=>t.destroy()})}
  dash(){const dx=this.joy.x||1,dy=this.joy.y;this.player.x=Phaser.Math.Clamp(this.player.x+dx*130,40,WORLD_W*TILE-40);this.player.y=Phaser.Math.Clamp(this.player.y+dy*130,40,WORLD_H*TILE-40);this.flash('💨 Dash')}
  regionName(){const tx=this.player.x/TILE,ty=this.player.y/TILE;const r=regions.find(r=>tx>=r.x&&tx<r.x+r.w&&ty>=r.y&&ty<r.y+r.h);return r?r.name:'Jalan Retak Malkora'}
@@ -72,6 +86,8 @@ class Malkora extends Phaser.Scene{
   this.player.x=Phaser.Math.Clamp(this.player.x+dx,40,WORLD_W*TILE-40);
   this.player.y=Phaser.Math.Clamp(this.player.y+dy,40,WORLD_H*TILE-40);
   this.label.setPosition(this.player.x-38,this.player.y+28);
+  this.player.mp=Math.min(100,this.player.mp+delta*.006);
+  this.monsters.forEach(m=>{const d=Phaser.Math.Distance.Between(this.player.x,this.player.y,m.x,m.y);if(d<300&&d>55){m.x+=(this.player.x-m.x)/d*delta*.07;m.y+=(this.player.y-m.y)/d*delta*.07}if(d<52&&Math.random()<delta*.0007){this.player.hp-=8;this.flash('💥 -8 HP');if(this.player.hp<=0){this.player.hp=this.player.maxhp;this.player.x=24*TILE;this.player.y=24*TILE;this.flash('🔥 Pelita: satu ingatan terbakar')}}});
   this.ensureChunks();
  }
 }
