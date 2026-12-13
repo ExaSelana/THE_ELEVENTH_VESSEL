@@ -36,10 +36,10 @@ class Malkora extends Phaser.Scene{
   this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT');
   this.joy={x:0,y:0};this.running=false;
   const analog=document.getElementById('analog'),stick=document.getElementById('stick');
-  const move=e=>{const r=analog.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy),max=42;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform=`translate(${dx}px,${dy}px)`;this.joy.x=dx/max;this.joy.y=dy/max};
-  analog.addEventListener('pointerdown',e=>{e.preventDefault();analog.setPointerCapture(e.pointerId);move(e)});
+  let joyPointer=null;const move=e=>{if(joyPointer!==null&&e.pointerId!==joyPointer)return;const r=analog.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy),max=42;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform=`translate(${dx}px,${dy}px)`;const mag=Math.min(1,len/max);this.joy.x=mag<.15?0:dx/max;this.joy.y=mag<.15?0:dy/max};
+  analog.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;analog.setPointerCapture(e.pointerId);move(e)});
   analog.addEventListener('pointermove',e=>{e.preventDefault();if(e.buttons||e.pointerType==='touch')move(e)});
-  const reset=()=>{this.joy.x=0;this.joy.y=0;stick.style.transform='translate(0,0)'};
+  const reset=e=>{if(e&&joyPointer!==null&&e.pointerId!==joyPointer)return;joyPointer=null;this.joy.x=0;this.joy.y=0;stick.style.transform='translate(0,0)'};window.addEventListener('blur',()=>reset());
   analog.addEventListener('pointerup',reset);analog.addEventListener('pointercancel',reset);
   document.getElementById('attack').onclick=()=>this.attack();
   document.getElementById('dash').onclick=()=>this.dash();
