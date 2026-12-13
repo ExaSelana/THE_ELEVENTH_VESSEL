@@ -1,0 +1,1 @@
+{"parameters":{"Speed":"float","MoveX":"float","MoveY":"float","Running":"bool","Attack":"trigger","Dash":"trigger","Hurt":"trigger","Die":"trigger"},"states":["Idle","Walk","Run","Attack","Dash","Hurt","Die"],"directions":["Down","Up","Left","Right"]}

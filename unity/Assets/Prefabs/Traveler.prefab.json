@@ -1,0 +1,1 @@
+{"name":"Traveler","components":["SpriteRenderer","Animator","Rigidbody2D","CapsuleCollider2D","TravelerController"],"children":[{"name":"Pelita","components":["PointLight2D","ParticleSystem","PelitaEffect"]},{"name":"WeaponPivot","components":["Transform"]},{"name":"Shadow","components":["SpriteRenderer"]}],"origin":"bottom-center","sorting":"Y-depth"}
