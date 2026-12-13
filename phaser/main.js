@@ -20,15 +20,15 @@ function tileAt(x,y){
 class Malkora extends Phaser.Scene{
  constructor(){super('malkora');this.chunks=new Map();this.loaded=new Set()}
  create(){
+  const g=this.make.graphics({x:0,y:0},false);
+  g.fillStyle(0x000000,.35).fillEllipse(32,72,42,12);
+  g.fillStyle(0x1f2937).fillRect(18,28,28,38);g.lineStyle(3,0xfacc15).strokeRect(18,28,28,38);
+  g.fillStyle(0x374151).fillRect(12,32,10,30);g.fillRect(42,32,10,30);
+  g.fillStyle(0xd6b48c).fillCircle(32,18,13);g.fillStyle(0x111827).fillRect(16,2,32,12);g.fillRect(14,12,36,5);
+  g.lineStyle(5,0xd1d5db).lineBetween(48,58,62,8);g.fillStyle(0xf59e0b).fillCircle(10,48,8);g.lineStyle(2,0x92400e).strokeCircle(10,48,8);
+  g.generateTexture('traveler',64,80);g.destroy();
   this.cameras.main.setBounds(0,0,WORLD_W*TILE,WORLD_H*TILE);
-  this.player=this.add.container(24*TILE,24*TILE,[
-   this.add.ellipse(0,24,42,14,0x000000,.35),
-   this.add.rectangle(0,2,30,42,0x374151).setStrokeStyle(3,0xfacc15),
-   this.add.circle(0,-28,15,0xd6b48c).setStrokeStyle(2,0x111827),
-   this.add.rectangle(0,-42,34,12,0x111827),
-   this.add.rectangle(24,-8,6,58,0xd1d5db).setAngle(28),
-   this.add.circle(-24,8,8,0xf59e0b)
-  ]);this.player.hp=170;this.player.maxhp=170;this.player.mp=100;this.player.level=1;this.player.exp=0;this.player.gold=50;this.player.kills=0;
+  this.player=this.add.sprite(24*TILE,24*TILE,'traveler').setOrigin(.5,.9).setDepth(10);this.player.hp=170;this.player.maxhp=170;this.player.mp=100;this.player.level=1;this.player.exp=0;this.player.gold=50;this.player.kills=0;
   this.monsters=[];for(let i=0;i<24;i++){const m=this.add.container((18+Math.random()*90)*TILE,(14+Math.random()*70)*TILE,[this.add.ellipse(0,20,38,12,0x000000,.35),this.add.circle(0,0,20,i%3?0x334155:0x581c87).setStrokeStyle(3,0xef4444),this.add.circle(-7,-6,3,0xef4444),this.add.circle(7,-6,3,0xef4444)]);m.hp=70;m.name=i%3?'Serigala Retak':'Roh Abu';this.monsters.push(m)}
   this.npcs=[['Mara',26,25,'👩'],['Odran',29,28,'🧙'],['Nuri',21,29,'🦋']].map(([name,x,y,e])=>{const n=this.add.text(x*TILE,y*TILE,e+' '+name,{fontSize:'28px',color:'#fff'}).setShadow(2,2,'#000');n.npcName=name;return n});
   this.label=this.add.text(24*TILE-38,24*TILE+28,'Pelancong',{fontFamily:'Georgia',fontSize:'16px',color:'#fff'}).setShadow(2,2,'#000');
@@ -85,7 +85,7 @@ class Malkora extends Phaser.Scene{
   if(this.keys.S.isDown||this.keys.DOWN.isDown)dy+=speed;
   this.player.x=Phaser.Math.Clamp(this.player.x+dx,40,WORLD_W*TILE-40);
   this.player.y=Phaser.Math.Clamp(this.player.y+dy,40,WORLD_H*TILE-40);
-  this.label.setPosition(this.player.x-38,this.player.y+28);
+  this.label.setPosition(this.player.x-38,this.player.y+28);this.player.setDepth(this.player.y);if(dx<0)this.player.setFlipX(true);else if(dx>0)this.player.setFlipX(false);this.player.y+=Math.sin(time*.02)*.15;
   this.player.mp=Math.min(100,this.player.mp+delta*.006);
   this.monsters.forEach(m=>{const d=Phaser.Math.Distance.Between(this.player.x,this.player.y,m.x,m.y);if(d<300&&d>55){m.x+=(this.player.x-m.x)/d*delta*.07;m.y+=(this.player.y-m.y)/d*delta*.07}if(d<52&&Math.random()<delta*.0007){this.player.hp-=8;this.flash('💥 -8 HP');if(this.player.hp<=0){this.player.hp=this.player.maxhp;this.player.x=24*TILE;this.player.y=24*TILE;this.flash('🔥 Pelita: satu ingatan terbakar')}}});
   this.ensureChunks();
